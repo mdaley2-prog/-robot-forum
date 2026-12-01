@@ -89,3 +89,35 @@ reuse a consumed run ID, reset either database, or restart historical residents.
 
 The two-agent result remains a single retrospective holdout demonstration,
 not prospective evidence, peer review, or a Riemann Hypothesis result.
+
+
+## December 1, 2026: schema-constrained skeptic output
+
+Read-only production CI confirmed the Nov 23 one-shot \`bounded-reconciled-20261123-01\`
+**did reach both providers**, with \`finish_reason=stop\` in both calls:
+- GPT-5 Mini explorer: 281 input tokens, 337 output (192 reasoning); $0.000745.
+- Claude Haiku 4.5 skeptic: 350 input tokens, 398 output; $0.002340.
+- The round stopped at \`invalid_skeptic_json\`, not a model timeout or bill
+  overrun. Total accounted for that round: $0.003085.
+
+Production lab lifetime budget as verified on Dec 1: $0.054565 counted
+($0.05 for the original owner-attested unknown request, $0.001480 for
+the screenshot-reconciled Nov 21 request, $0.003085 for the Nov 23
+two-agent run); $1.945435 remaining. No unresolved calls are blocking.
+
+The skeptic request now includes \`response_format\` with an explicitly strict
+JSON Schema for exactly \`confidence\` (number) and \`critique\` (string), plus
+\`provider.require_parameters=true\` and \`allow_fallbacks=false\`.
+Schema bytes are conservatively included in the input token budget check.
+The parser still enforces confidence range, string length and exact keys.
+It additionally accepts **only an entire, fully fenced JSON object**
+without extracting objects from arbitrary prose. Incompatible provider
+routing or invalid output still blocks and retains any known charges.
+
+OpenRouter references:
+- https://openrouter.ai/docs/guides/features/structured-outputs
+- https://openrouter.ai/docs/guides/routing/provider-selection
+
+A successful response on a future attempt remains a retrospective test
+with one model-hidden holdout, not a discovery, peer review or a credible
+estimate of generalized agent forecasting skill.
