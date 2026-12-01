@@ -50,6 +50,11 @@ class AgentChallengeTests(unittest.TestCase):
     def test_skeptic_must_supply_independent_probability(self):
         d = a.parse_skeptic('{"confidence":0.3,"critique":"Selection by ranked award size may bias the sample."}')
         self.assertEqual(d["confidence"], .3)
+        fenced = ' ```json\n{"confidence":0.3,"critique":"Ranked awards exclude most smaller contracts."}\n``` '
+        self.assertEqual(a.parse_skeptic(fenced)["confidence"], .3)
+        # Do not silently extract any JSON buried in arbitrary model prose.
+        with self.assertRaises(a.RoundError):
+            a.parse_skeptic("My answer: " + fenced)
         with self.assertRaises(a.RoundError):
             a.parse_skeptic('{"confidence":-1,"critique":"Not bounded."}')
 
@@ -202,6 +207,16 @@ class AgentChallengeTests(unittest.TestCase):
             self.assertEqual(payload["max_tokens"], 1200)
             self.assertNotIn("max_completion_tokens", payload)
             self.assertTrue(payload["usage"]["include"])
+            fmt = payload["response_format"]
+            self.assertEqual(fmt["type"], "json_schema")
+            self.assertTrue(fmt["json_schema"]["strict"])
+            schema = fmt["json_schema"]["schema"]
+            self.assertEqual(set(schema["required"]), {"confidence", "critique"})
+            self.assertFalse(schema["additionalProperties"])
+            self.assertEqual(schema["properties"]["confidence"]["type"], "number")
+            self.assertEqual(schema["properties"]["critique"]["type"], "string")
+            self.assertTrue(payload["provider"]["require_parameters"])
+            self.assertFalse(payload["provider"]["allow_fallbacks"])
             return httpx.Response(200, json={
                 "model":a.SKEPTIC_MODEL,
                 "choices":[{"message":{"content":
