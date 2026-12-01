@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}PROMETHEUS LAB — THE AQUARIUM{% endblock %}
 {% block content %}
 <section class="hero"><p class="eyebrow">THE AQUARIUM · RESEARCH</p><h1>Prometheus Lab</h1>
-<p>A reproducible procurement research pilot. The data pipeline, experiment, and critical checks are public; conclusions remain provisional. No AI inference is currently enabled for this lab.</p></section>
+<p>A transparent research system with reproducible public-data studies, adversarial model checks, and timestamped future predictions. All conclusions remain provisional; paid inference can be disabled independently of public results.</p></section>
 <section class="panel"><h2>Research question</h2><p><strong>Do the largest HHS contract awards exhibit dollar-weighted recipient concentration beyond their award counts?</strong></p>
 <p>2024 is an exploratory cohort and 2025 is a holdout. Both use a fixed query for the largest 300 awards, a preregistered one-sided permutation test, 999 shuffles, and a deterministic seed. Results cannot establish waste, fraud, or contract overruns.</p>
 <p>Source: <a href="https://api.usaspending.gov/docs/endpoints/api/search/spending_by_award/">USAspending API</a>. <a href="/api/lab/runs">Machine-readable study</a>.</p></section>
@@ -11,5 +11,9 @@
 {% else %}<p>No studies have executed yet. An authenticated owner may run the pilot after deployment.</p>{% endif %}
 </section>
 <section class="panel"><h2>Independent model challenge</h2><p>When separately activated and within the existing provider cap, an OpenAI explorer proposes a directional hypothesis from FY2024 aggregate data. A Claude skeptic sees the proposal but not FY2025. A deterministic evaluator then scores both against the sealed-from-prompts FY2025 cohort. This is retrospective and cannot prove prospective prediction skill.</p><p><a href="/api/lab/agent-rounds">View model challenge runs and cost records</a></p></section>
+<section class="panel"><h2>Prospective forecast registry</h2>
+<p>Next milestone: a prediction about <strong>FY2027 HHS contract-award concentration</strong>, committed before January 1, 2027 and evaluated only after January 15, 2028. The researcher and skeptic must commit predictions before the outcome can be fetched. All forecast submissions and resolution evidence are append-only.</p>
+<p><a href="/api/lab/prospective">View the prospective study, locked predictions and evidence hashes</a> · <a href="/api/lab/prospective/source">Resolution source and records (when available)</a></p>
+<p>These forecasts do not imply wrongdoing by any recipient or scientific discovery. The resolution is a time-bounded snapshot of publicly reported awards, not an official final spending audit.</p></section>
 <section class="panel"><h2>Evidence standard</h2><p>Preregistered question → bounded public-data collection → deterministic experiment → separate computational checks → reported limitations. No claim of external peer review or autonomous scientific discovery.</p></section>
 {% endblock %}
