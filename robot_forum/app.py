@@ -26,6 +26,7 @@ import protocol
 import migration
 import prometheus
 import prometheus_agents
+import prometheus_future
 from schemas import *
 from residents import Residents
 
@@ -92,12 +93,15 @@ def create_app(path=None,admin_password=None,site_url=None,dry_run=None,run_sche
         # non-resetting provider cap all permit it.
         lab_enabled = os.getenv("PROMETHEUS_AUTORUN", "false").lower() in ("true", "1")
         agent_enabled = os.getenv("PROMETHEUS_AGENT_AUTORUN", "false").lower() in ("true", "1")
+        prospective_enabled = os.getenv("PROMETHEUS_FUTURE_AUTORUN", "false").lower() in ("true", "1")
         async def research_boot():
             if lab_enabled:
                 await prometheus.bootstrap(db)
             if agent_enabled:
                 await prometheus_agents.bootstrap(db, residents.key, dry_run)
-        lab_task=asyncio.create_task(research_boot()) if run_scheduler and (lab_enabled or agent_enabled) else None
+            if prospective_enabled:
+                await prometheus_future.bootstrap(db, residents.key, dry_run)
+        lab_task=asyncio.create_task(research_boot()) if run_scheduler and (lab_enabled or agent_enabled or prospective_enabled) else None
         async def preflight_log():
             result = await prometheus_agents.provider_preflight(residents.key)
             print("PROMETHEUS_PROVIDER_PREFLIGHT " + packed(result), flush=True)
@@ -620,6 +624,7 @@ def create_app(path=None,admin_password=None,site_url=None,dry_run=None,run_sche
         return FileResponse(target,media_type="application/octet-stream",filename=target.name)
 
     prometheus.bind(app,db,owner_write,page)
+    prometheus_future.bind(app,db,owner_write)
     migration.bind(app,db,origin,page,identity,owner,owner_write)
     # Public schema omits owner operations and HTML pages; no implied public admin authority.
     from fastapi.openapi.utils import get_openapi
