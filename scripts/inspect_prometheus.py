@@ -88,3 +88,28 @@ print("PROMETHEUS_LATEST_ATTEMPT " + json.dumps({
         "failure_http_status": call.get("failure_http_status"),
     } for call in recent["inference_calls"]],
 }, sort_keys=True))
+
+
+# Read-only follow-up for the one-shot schema-constrained December 1
+# experiment. Publish only the already public research report and metering.
+target_id = "schema-skeptic-20261201-01"
+new_round = next((r for r in agents["rounds"] if r["id"] == target_id), None)
+if new_round:
+    detail = get("/api/lab/agent-rounds/" + target_id)
+    summary = {
+        "id": target_id, "status": detail["status"], "error": detail["error"],
+        "calls": [{
+            "role": x["role"], "model": x["model"], "state": x["state"],
+            "charged_microusd": x["charged_microusd"],
+            "finish_reason": x.get("finish_reason"),
+            "failure_category": x.get("failure_category"),
+            "failure_http_status": x.get("failure_http_status"),
+        } for x in detail["inference_calls"]],
+    }
+    if detail.get("output"):
+        summary["proposal"] = detail["output"]["explorer"]["proposal"]
+        summary["skeptic"] = detail["output"]["skeptic"]["review"]
+        summary["evaluation"] = detail["output"]["statistical_evaluation"]
+    print("PROMETHEUS_DECEMBER_ONE_SHOT " + json.dumps(summary, sort_keys=True))
+else:
+    print("PROMETHEUS_DECEMBER_ONE_SHOT not_started")
