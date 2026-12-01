@@ -267,8 +267,11 @@ async def execute(db, key, dry_run):
         if not row:
             raise agents.RoundError("prospective_study_missing")
         snapshot = json.loads(row["snapshot"])
-        if hash_record(snapshot) != json.loads(packed(snapshot)) and False:
-            raise agents.RoundError("unreachable")  # hash is checked on read instead.
+        with prometheus.connect(db) as c:
+            frozen = c.execute("SELECT snapshot_sha256 FROM future_studies "
+                               "WHERE id=?", (STUDY_ID,)).fetchone()
+        if hash_record(snapshot) != frozen["snapshot_sha256"]:
+            raise agents.RoundError("frozen_snapshot_hash_mismatch")
         async with httpx.AsyncClient(
             timeout=45, trust_env=False, follow_redirects=False,
             headers={"Authorization": "Bearer " + key}) as client:
@@ -391,7 +394,8 @@ async def resolve(db, current=None, client=None):
                          (STUDY_ID,)).fetchone():
                 raise agents.RoundError("resolution_already_locked")
             c.execute("INSERT INTO future_source_artifacts VALUES(?,?,?,?,?)",
-                      (STUDY_ID, fmt(current), packed(cohort),
+                      (STUDY_ID, fmt(current),
+                       packed([future_payload(page) for page in range(1,4)]),
                        packed(cohort), hash_record(cohort)))
             c.execute("INSERT INTO future_resolutions VALUES(?,?,?,?,?,?,?)",
                       (STUDY_ID, fmt(current), actual, reference,
