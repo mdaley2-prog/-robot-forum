@@ -69,3 +69,22 @@ for rid in ("key-restored-20261120-01", "retry-billing-attested-20261121-01"):
             "billing_evidence_code": x.get("billing_evidence_code"),
         } for x in detail["inference_calls"]],
     }, sort_keys=True))
+
+# The first November 23 two-agent attempt reached the skeptic but failed at
+# JSON parsing. Inspect only safe metadata, never raw model responses.
+recent_id = "bounded-reconciled-20261123-01"
+recent = get("/api/lab/agent-rounds/" + recent_id)
+print("PROMETHEUS_LATEST_ATTEMPT " + json.dumps({
+    "id": recent["id"], "status": recent["status"],
+    "error": recent["error"],
+    "calls": [{
+        "role": call["role"], "model": call["model"], "state": call["state"],
+        "charged_microusd": call["charged_microusd"],
+        "finish_reason": call.get("finish_reason"),
+        "prompt_tokens": call.get("prompt_tokens"),
+        "completion_tokens": call.get("completion_tokens"),
+        "reasoning_tokens": call.get("reasoning_tokens"),
+        "failure_category": call.get("failure_category"),
+        "failure_http_status": call.get("failure_http_status"),
+    } for call in recent["inference_calls"]],
+}, sort_keys=True))
