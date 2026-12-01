@@ -42,3 +42,30 @@ assert sha == artifact["sha256"], (sha, artifact["sha256"])
 print(json.dumps({"dataset_hash_verified": True,
                   "award_counts": {k: len(v) for k, v in raw_dataset.items()},
                   "hash": sha}, sort_keys=True))
+
+
+# Report production research-accounting state without collecting or printing
+# hidden owner settings, API keys, agent prompts, or researcher answer content.
+agents = get("/api/lab/agent-rounds")
+budget = agents["budget"]
+assert budget["lifetime_cap_microusd"] == 2_000_000
+assert 0 <= budget["charged_or_reserved_microusd"] <= 2_000_000
+assert budget["charged_or_reserved_microusd"] + budget["remaining_microusd"] == 2_000_000
+print("PROMETHEUS_PRODUCTION_LEDGER " + json.dumps(budget, sort_keys=True))
+print("PROMETHEUS_PRODUCTION_ROUNDS " + json.dumps([
+    {"id": x["id"], "status": x["status"], "error": x["error"]}
+    for x in agents["rounds"]
+], sort_keys=True))
+for rid in ("key-restored-20261120-01", "retry-billing-attested-20261121-01"):
+    detail = get("/api/lab/agent-rounds/" + rid)
+    print("PROMETHEUS_HISTORICAL_RECONCILIATION " + json.dumps({
+        "id": rid, "status": detail["status"],
+        "calls": [{
+            "role": x["role"],
+            "state": x["state"],
+            "charged_microusd": x["charged_microusd"],
+            "reserved_microusd": x["reserved_microusd"],
+            "owner_attestation": bool(x.get("owner_attestation")),
+            "billing_evidence_code": x.get("billing_evidence_code"),
+        } for x in detail["inference_calls"]],
+    }, sort_keys=True))
