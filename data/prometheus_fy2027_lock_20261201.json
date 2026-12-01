@@ -1,0 +1,40 @@
+{
+  "study_id": "fy2027-hhs-top5-share-v1",
+  "record_type": "secondary_immutable_git_archive_of_public_registry_metadata",
+  "public_registry_url": "https://heroic-nourishment-production-4815.up.railway.app/api/lab/prospective",
+  "basis": "read-only GitHub Actions verification of public Railway production registry at 2026-12-01T19:53:47Z",
+  "source_context_sha256": "42558814878bb2fa4acd732aec74bcf0f9dd287f626c53667c39e370293adb20",
+  "frozen_historical_snapshot_sha256": "f3011d58b73a6e7804b17b5660ba37d2c7b8211ac8e73904a689f98815110af9",
+  "event": "FY2027_top5_share_strictly_greater_than_FY2025_top5_share",
+  "forecast_cutoff_utc": "2027-01-01T00:00:00Z",
+  "resolve_after_utc": "2028-01-15T00:00:00Z",
+  "resolve_before_utc": "2028-02-15T00:00:00Z",
+  "outcome_known_at_archive": false,
+  "commitments": [
+    {
+      "role": "baseline",
+      "model": "precommitted-0.5",
+      "probability_of_increase": 0.5,
+      "committed_utc": "2026-12-01T19:52:57.293486+00:00",
+      "sha256": "e3ede48b9c59f856c00a0d870c55d19223eb626a92e7807da65fb0236378e07c"
+    },
+    {
+      "role": "explorer",
+      "model": "openai/gpt-5-mini",
+      "probability_of_increase": 0.38,
+      "committed_utc": "2026-12-01T19:53:05.557584+00:00",
+      "sha256": "65b04faa83fa77b0a4cc507be24beb4a10912db328d1d34abcbde18b82e05e31"
+    },
+    {
+      "role": "skeptic",
+      "model": "anthropic/claude-haiku-4.5",
+      "probability_of_increase": 0.58,
+      "committed_utc": "2026-12-01T19:53:08.794714+00:00",
+      "sha256": "0befa14127b1a6c35d3028946da42e918265c7aa5647759d9a0763406227fd88"
+    }
+  ],
+  "experimental_cost_usd": 0.003477,
+  "lifetime_lab_charged_or_reserved_usd": 0.060931,
+  "remaining_lifetime_lab_allowance_usd": 1.939069,
+  "note": "A second public Git snapshot of already-public registry fields, not an independently signed timestamp. Results are unobserved until the 2028 resolution window. FY2027 had begun at prediction time."
+}
